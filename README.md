@@ -145,16 +145,4 @@ python -m compileall src
 
 รองรับเฉพาะ ideal N-channel JFET DC saturation model ไม่ครอบคลุม AC, P-channel, MOSFET, gate current, breakdown, temperature variation หรือ device variation กราฟ Transfer สมมติว่ามี VDS เพียงพอ ไม่ใช่ผล SPICE หรือผลวัดจริง
 
-## ก่อนส่งตาม Step 8
 
-- [x] Transfer และ Self-Bias พร้อม Input Validation/Warning
-- [x] กราฟ PNG มีแกนและหน่วย
-- [x] เอกสารแนวคิด ออกแบบ และตารางผลรัน
-- [ ] นักศึกษาเพิ่มเหตุผลส่วนตัวที่ยอมรับข้อเสนอ AI ใน `docs/ideas.md`
-- [ ] นักศึกษารันและตรวจผลด้วยตนเองใน `docs/validation.md`
-- [x] Commit และ Push ไปยัง GitHub repository ใหม่ของตนเอง
-- [ ] ส่ง Repository URL และ Commit SHA ใน Moodle
-
-GitHub Repository (Public): **https://github.com/sarun68/jfet-analyzer**
-
-ดู Commit SHA ล่าสุดเพื่อส่ง Moodle ด้วย `git rev-parse HEAD` หรือเปิดหน้า Commits ของ Repository การ Push สำเร็จไม่ได้แทนการตรวจผลด้วยตนเองของนักศึกษาในรายการด้านบน
