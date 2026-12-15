@@ -152,7 +152,9 @@ python -m compileall src
 - [x] เอกสารแนวคิด ออกแบบ และตารางผลรัน
 - [ ] นักศึกษาเพิ่มเหตุผลส่วนตัวที่ยอมรับข้อเสนอ AI ใน `docs/ideas.md`
 - [ ] นักศึกษารันและตรวจผลด้วยตนเองใน `docs/validation.md`
-- [ ] Commit และ Push ไปยัง GitHub repository ใหม่ของตนเอง
+- [x] Commit และ Push ไปยัง GitHub repository ใหม่ของตนเอง
 - [ ] ส่ง Repository URL และ Commit SHA ใน Moodle
 
-ยังไม่มี GitHub URL หรือ Commit SHA ที่ยืนยันได้ จึงไม่ใส่ค่าขึ้นมาเอง
+GitHub Repository (Public): **https://github.com/sarun68/jfet-analyzer**
+
+ดู Commit SHA ล่าสุดเพื่อส่ง Moodle ด้วย `git rev-parse HEAD` หรือเปิดหน้า Commits ของ Repository การ Push สำเร็จไม่ได้แทนการตรวจผลด้วยตนเองของนักศึกษาในรายการด้านบน
