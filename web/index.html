@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JFET Analyzer · DC Lab</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="/">◈ <span>JFET<span class="brand-light"> / ANALYZER</span></span></a><span class="local-tag">LOCAL PYTHON LAB</span></header>
+  <main>
+    <section class="intro">
+      <div><p class="eyebrow">ENGINEERING ELECTRONICS · LAB 05</p><h1>เข้าใจวงจร<br><span>ผ่านจุดทำงานที่ตรวจสอบได้</span></h1><p class="intro-copy">สำรวจ Transfer Characteristic และ DC Self-Bias ของ N-channel JFET<br class="desktop-break"> คำนวณด้วย Python model เดียวกับโปรแกรม CLI ของคุณ</p></div>
+      <div class="model-label"><span class="model-icon">ƒ</span><div><strong>Shockley model</strong><small>N-channel · DC analysis</small></div></div>
+    </section>
+
+    <div class="workspace">
+      <section class="panel inputs-panel" aria-labelledby="input-title">
+        <div class="panel-heading"><div><p class="eyebrow">01 / CONFIGURE</p><h2 id="input-title">พารามิเตอร์วงจร</h2></div><span class="unit-badge">mA · kΩ · V</span></div>
+        <form id="analyzer-form">
+          <fieldset><legend>JFET PARAMETERS</legend><div class="field-grid">
+            <label for="idss_ma">I<sub>DSS</sub><span class="field"><input id="idss_ma" name="idss_ma" type="number" step="any" min="0" value="8" required><span>mA</span></span><small>กระแสเมื่อ VGS = 0</small></label>
+            <label for="vp_v">V<sub>P</sub><span class="field"><input id="vp_v" name="vp_v" type="number" step="any" max="0" value="-4" required><span>V</span></span><small>ต้องเป็นค่าติดลบ</small></label>
+          </div></fieldset>
+          <fieldset><legend>SELF-BIAS CIRCUIT</legend><div class="field-grid">
+            <label class="full" for="vdd_v">V<sub>DD</sub><span class="field"><input id="vdd_v" name="vdd_v" type="number" step="any" min="0" value="15" required><span>V</span></span></label>
+            <label for="rd_kohm">R<sub>D</sub><span class="field"><input id="rd_kohm" name="rd_kohm" type="number" step="any" min="0" value="2" required><span>kΩ</span></span></label>
+            <label for="rs_kohm">R<sub>S</sub><span class="field"><input id="rs_kohm" name="rs_kohm" type="number" step="any" min="0" value="1" required><span>kΩ</span></span></label>
+          </div></fieldset>
+          <fieldset><legend>TRANSFER PROBE</legend><label for="vgs_v">V<sub>GS</sub> สำหรับตรวจรายจุด<span class="field"><input id="vgs_v" name="vgs_v" type="number" step="any" max="0" value="-2" required><span>V</span></span></label></fieldset>
+          <button class="calculate" id="calculate" type="submit">คำนวณวงจร <span aria-hidden="true">↗</span></button>
+          <div class="presets"><span>ลองตัวอย่าง</span><button type="button" data-preset="15">15 V · ปกติ</button><button type="button" data-preset="6">6 V · Warning</button></div>
+        </form>
+        <p class="input-note">Gate ต่อกราวด์ · I<sub>G</sub> ≈ 0<br>หน่วย mA × kΩ = V ไม่ต้องแปลงหน่วยเพิ่ม</p>
+      </section>
+
+      <section class="results-panel" aria-label="ผลการวิเคราะห์">
+        <div id="status" class="status neutral" role="status" aria-live="polite"><span class="status-dot"></span><div><strong id="status-title">พร้อมสำรวจวงจรของคุณ</strong><p id="status-message">กรอกพารามิเตอร์แล้วกดคำนวณ หรือลองเลือกตัวอย่าง</p></div></div>
+        <div id="results" hidden>
+          <div class="metrics"><article class="metric"><span id="current-label">I<sub>DQ</sub></span><p><strong id="id-result">—</strong> <small>mA</small></p><span>Drain current</span></article><article class="metric"><span>V<sub>GS</sub></span><p><strong id="vgs-result">—</strong> <small>V</small></p><span>Gate–source voltage</span></article><article class="metric"><span>V<sub>DS</sub></span><p><strong id="vds-result">—</strong> <small>V</small></p><span>Drain–source voltage</span></article></div>
+          <div class="region-check"><span>SATURATION CHECK</span><strong id="region-equation"></strong></div>
+        </div>
+        <section class="panel graph-panel" aria-labelledby="graph-title"><div class="panel-heading"><div><p class="eyebrow">02 / VISUALIZE</p><h2 id="graph-title">Transfer Characteristic</h2></div><span class="graph-tag">I<sub>D</sub> vs V<sub>GS</sub></span></div>
+          <div id="graph-empty" class="empty-graph"><div class="empty-icon">∿</div><strong>มองเห็นความสัมพันธ์ของวงจร</strong><p>กราฟจะปรากฏเมื่อคำนวณสำเร็จ</p></div>
+          <div id="graph-content" hidden><svg id="transfer-graph" viewBox="0 0 760 350" role="img" aria-labelledby="svg-title svg-description"><title id="svg-title">กราฟ Transfer ของ N-channel JFET</title><desc id="svg-description">กราฟ ID หน่วย mA เทียบกับ VGS หน่วย V จากข้อมูลที่ Python คำนวณ</desc></svg><div class="graph-legend"><span><i class="curve-key"></i>Shockley curve</span><span><i class="probe-key"></i>Transfer probe: <b id="probe-result"></b></span><span id="q-legend"><i class="q-key"></i>Q-point</span></div></div>
+          <p class="graph-note">กราฟสมมติว่า VDS เพียงพอสำหรับ Saturation ไม่ใช่ผลวัดจริงหรือแบบจำลอง SPICE</p>
+        </section>
+        <details class="theory"><summary>สมการและขอบเขตของแบบจำลอง</summary><div><p><code>ID = IDSS × (1 − VGS / VP)²</code></p><p><code>VGS = −ID × RS</code> · <code>VDS = VDD − ID × (RD + RS)</code></p><p>ใช้ Shockley เมื่อ VP ≤ VGS ≤ 0 และต้องผ่าน VDS ≥ VGS − VP หาก VGS ≤ VP ให้ ID = 0; หาก VGS > 0 ไม่อยู่ในขอบเขตนี้</p><p>เมื่อขึ้น Warning ค่าที่แสดงเป็นเพียง candidate ไม่ใช่ Q-point จริงนอก Saturation โปรแกรมไม่คำนวณโมเดล Ohmic/Triode</p></div></details>
+      </section>
+    </div>
+    <footer><span>JFET ANALYZER <b>/</b> THINK · DESIGN · VERIFY</span><span>Python model · Bisection solver · Local only</span></footer>
+  </main>
+</body>
+</html>
