@@ -9,9 +9,15 @@ import sys
 import time
 
 from .web_api import analyze
+from .fet_api import analyze_fet
+from .fet_cases import presets
 
 WEB_ROOT = Path(__file__).resolve().parents[1] / 'web'
-ASSETS = {'/': ('index.html', 'text/html; charset=utf-8'),
+ASSETS = {'/': ('lab06.html', 'text/html; charset=utf-8'),
+          '/lab05': ('index.html', 'text/html; charset=utf-8'),
+          '/lab06.js': ('lab06.js', 'text/javascript; charset=utf-8'),
+          '/plots.js': ('plots.js', 'text/javascript; charset=utf-8'),
+          '/circuit.js': ('circuit.js', 'text/javascript; charset=utf-8'),
           '/styles.css': ('styles.css', 'text/css; charset=utf-8'),
           '/app.js': ('app.js', 'text/javascript; charset=utf-8')}
 
@@ -82,6 +88,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self._allowed():
             return
+        if self.path == '/api/fet/presets':
+            self._json(200, {'presets': presets()})
+            return
         asset = ASSETS.get(self.path)
         if asset is None:
             self._json(404, {'error': 'Not found'})
@@ -97,7 +106,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self._allowed(check_origin=True):
             return
-        if self.path != '/api/analyze':
+        if self.path not in ('/api/analyze', '/api/fet/analyze'):
             self._json(404, {'error': 'Not found'})
             return
         if self.headers.get('Content-Type', '').split(';')[0].strip().lower() != 'application/json':
@@ -115,8 +124,9 @@ class Handler(BaseHTTPRequestHandler):
             body = self.rfile.read(length)
             self._body_consumed = True
             payload = json.loads(body.decode('utf-8'))
-            self._json(200, analyze(payload))
-        except (ValueError, ArithmeticError, UnicodeError, TimeoutError) as exc:
+            calculate = analyze_fet if self.path == '/api/fet/analyze' else analyze
+            self._json(200, calculate(payload))
+        except (ValueError, ArithmeticError, UnicodeError, TimeoutError, RecursionError) as exc:
             self._json(400, {'error': str(exc)})
 
 
@@ -125,7 +135,7 @@ def create_server(port: int = 8000) -> HTTPServer:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description='Local JFET web UI (loopback only)')
+    parser = argparse.ArgumentParser(description='Local FET Q-point web UI (loopback only)')
     parser.add_argument('--port', type=int, default=8000)
     args = parser.parse_args(argv)
     if not 1 <= args.port <= 65535:
@@ -135,7 +145,7 @@ def main(argv: list[str] | None = None) -> int:
     except OSError as exc:
         print(f'Cannot start local server: {exc}. Try --port 8001.', file=sys.stderr)
         return 2
-    print(f'JFET Analyzer: http://127.0.0.1:{server.server_port}', flush=True)
+    print(f'FET Analyzer: http://127.0.0.1:{server.server_port}', flush=True)
     print('Keep this terminal open. Press Ctrl+C to stop.', flush=True)
     try:
         server.serve_forever()

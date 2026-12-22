@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FET Bias & Q-Point Analyzer · Lab 06</title>
+  <link rel="icon" href="data:,"><link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/lab06.js"></script>
+</head>
+<body class="lab06">
+  <header class="topbar"><a class="brand" href="/">◈ <span>FET<span class="brand-light"> / DC LAB</span></span></a><div class="header-links"><a href="/lab05">กลับ Lab 05</a><span class="local-tag">LOCAL PYTHON · N-CHANNEL</span></div></header>
+  <main>
+    <section class="intro"><div><p class="eyebrow">ENGINEERING ELECTRONICS · LAB 06</p><h1>หนึ่งจุดตัด หลายความเข้าใจ<br><span>FET Bias & Q-Point Analyzer</span></h1><p class="intro-copy">JFET · d-MOSFET · e-MOSFET / เลือกวงจร ปรับค่า แล้วตรวจจุดทำงานจากสมการจริง</p></div><div class="coverage"><strong>03 <small>DEVICES</small></strong><strong>09 <small>BIAS CASES</small></strong></div></section>
+    <div class="workspace">
+      <aside class="panel inputs-panel" aria-labelledby="input-heading">
+        <div class="panel-heading"><div><p class="eyebrow">01 / CONFIGURE</p><h2 id="input-heading">ออกแบบวงจรของคุณ</h2></div><span class="unit-badge">V · kΩ · mA</span></div>
+        <form id="fet-form">
+          <label for="device">ชนิดอุปกรณ์<select id="device" name="device"><option value="jfet">N-channel JFET</option><option value="dmos">N-channel d-MOSFET</option><option value="emos">N-channel e-MOSFET</option></select></label>
+          <label for="bias">รูปแบบไบอัส<select id="bias" name="bias"><option value="self">Self-Bias</option></select></label>
+          <div class="case-heading"><span id="case-label">EE02</span><small id="bias-summary">Gate อ้างกราวด์ · ใช้ RS กำหนด VGS</small></div>
+          <fieldset data-group="depletion"><legend>DEVICE PARAMETERS</legend><div class="field-grid">
+            <label for="idss_ma">I<sub>DSS</sub><span class="field"><input id="idss_ma" name="idss_ma" type="number" step="any" min="0" value="8" required><span>mA</span></span></label>
+            <label for="vp_v">V<sub>P</sub> = V<sub>GS(off)</sub><span class="field"><input id="vp_v" name="vp_v" type="number" step="any" max="0" value="-4" required><span>V</span></span></label>
+          </div></fieldset>
+          <fieldset data-group="enhancement" hidden disabled><legend>THRESHOLD SQUARE-LAW</legend><div class="field-grid">
+            <label for="vt_v">V<sub>T</sub><span class="field"><input id="vt_v" name="vt_v" type="number" step="any" min="0" value="2" required><span>V</span></span></label>
+            <label for="k_ma_v2">K <small>(ไม่มีตัวประกอบ ½)</small><span class="field"><input id="k_ma_v2" name="k_ma_v2" type="number" step="any" min="0" value="1" required><span>mA/V²</span></span></label>
+          </div></fieldset>
+          <fieldset><legend>DC SUPPLY & DRAIN</legend><div class="field-grid">
+            <label for="vdd_v">V<sub>DD</sub><span class="field"><input id="vdd_v" name="vdd_v" type="number" step="any" min="0" value="15" required><span>V</span></span></label>
+            <label for="rd_kohm">R<sub>D</sub> &gt; 0<span class="field"><input id="rd_kohm" name="rd_kohm" type="number" step="any" min="0" value="2" required><span>kΩ</span></span></label>
+          </div></fieldset>
+          <fieldset data-group="source"><legend>SOURCE FEEDBACK</legend><label for="rs_kohm">R<sub>S</sub><span class="field"><input id="rs_kohm" name="rs_kohm" type="number" step="any" min="0" value="1" required><span>kΩ</span></span></label></fieldset>
+          <fieldset data-group="fixed" hidden disabled><legend>SIGNED GATE SUPPLY</legend><label for="vg_v">V<sub>G</sub> อ้างอิงกราวด์<span class="field"><input id="vg_v" name="vg_v" type="number" step="any" value="-2" required><span>V</span></span><small>ระบุเครื่องหมายตามขั้วจริง เช่น −2 หรือ +4 V</small></label></fieldset>
+          <fieldset data-group="divider" hidden disabled><legend>GATE VOLTAGE DIVIDER</legend><div class="field-grid">
+            <label for="r1_kohm">R<sub>1</sub> (VDD → Gate)<span class="field"><input id="r1_kohm" name="r1_kohm" type="number" step="any" min="0" value="400" required><span>kΩ</span></span></label>
+            <label for="r2_kohm">R<sub>2</sub> (Gate → GND)<span class="field"><input id="r2_kohm" name="r2_kohm" type="number" step="any" min="0" value="100" required><span>kΩ</span></span></label>
+          </div></fieldset>
+          <fieldset data-group="gate"><legend>GATE RESISTOR · IG ≈ 0</legend><label for="rg_kohm">R<sub>G</sub><span class="field"><input id="rg_kohm" name="rg_kohm" type="number" step="any" min="0" value="1000" required><span>kΩ</span></span><small>ไม่มี DC voltage drop ในโมเดลอุดมคติ</small></label></fieldset>
+          <button id="calculate" class="calculate" type="submit" disabled>คำนวณจุดทำงาน <span aria-hidden="true">↗</span></button>
+        </form>
+        <div class="example-box"><label for="preset">REFERENCE CASES<select id="preset"><option value="EE02">กำลังโหลดตัวอย่าง…</option></select></label><button id="load-preset" type="button">โหลดตัวอย่างและคำนวณ</button><button id="warning-demo" type="button">ลอง EE02 · VDD ต่ำ (6 V)</button></div>
+        <p class="input-note">คำนวณด้วย Python · N-channel เท่านั้น<br>mA × kΩ = V · ไม่ใช่ SPICE หรือผลวัดจริง</p>
+      </aside>
+      <section class="results-panel" aria-label="ผลการวิเคราะห์วงจร">
+        <div id="status" class="status neutral" role="status" aria-live="polite"><span class="status-dot"></span><div><strong id="status-title">กำลังเชื่อมต่อ Python…</strong><p id="status-message">รอโหลดกรณีศึกษา EE01–EE09</p></div></div>
+        <div id="results" hidden>
+          <div class="result-heading"><span id="result-case"></span><span id="point-type"></span></div>
+          <div class="metrics"><article class="metric"><span>I<sub>D</sub></span><p><strong id="id-result">—</strong> <small>mA</small></p><span>Drain current</span></article><article class="metric"><span>V<sub>GS</sub></span><p><strong id="vgs-result">—</strong> <small>V</small></p><span>Gate–source</span></article><article class="metric"><span>V<sub>DS</sub></span><p><strong id="vds-result">—</strong> <small>V</small></p><span>Drain–source</span></article></div>
+          <div class="node-row"><span>V<sub>G</sub> <b id="vg-result"></b></span><span>V<sub>S</sub> <b id="vs-result"></b></span><span>V<sub>D</sub> <b id="vd-result"></b></span><span id="region-equation"></span></div>
+        </div>
+        <div id="graph-empty" class="panel empty-graph"><div class="empty-icon">∿</div><strong>จุด Q เกิดจากจุดตัด ไม่ใช่ค่าที่บันทึกไว้</strong><p>เลือกวงจรแล้วกดคำนวณ เพื่อดูเส้น Transfer, Bias และ Drain Load Line</p></div>
+        <div id="graph-content" hidden>
+          <section class="panel graph-panel"><div class="panel-heading"><div><p class="eyebrow">02 / TRANSFER × BIAS</p><h2>จุดตัดที่กำหนด VGS และ ID</h2></div><span class="graph-tag">VGS–ID</span></div><div class="plot-scroll"><svg id="transfer-graph" viewBox="0 0 760 350" role="img" aria-label="Device Transfer Characteristic และ Circuit Bias Line"></svg></div><div class="graph-legend"><span><i class="curve-key"></i>Device transfer</span><span><i class="bias-key"></i>Circuit bias relation</span><span class="marker-label"></span></div><p class="graph-note">ใช้แกน VGS (V) และ ID (mA) · เส้นตั้งหมายถึง VGS คงที่ · เส้น Transfer สมมติ saturation</p></section>
+          <section class="panel graph-panel"><div class="panel-heading"><div><p class="eyebrow">03 / DRAIN LOAD LINE</p><h2>ตรวจจุดเดียวกันในวงจร Drain</h2></div><span class="graph-tag">VDS–ID</span></div><div class="plot-scroll"><svg id="drain-graph" viewBox="0 0 760 350" role="img" aria-label="DC Drain Load Line พร้อมตำแหน่งจุดทำงาน"></svg></div><div class="graph-legend"><span><i class="load-key"></i>DC drain load line</span><span class="marker-label"></span></div><p class="graph-note">VDS = VDD − ID(RD + RS) · ไม่ใช่นำ Shockley ไปตัด Load Line บนแกนต่างกัน</p></section>
+        </div>
+        <section class="panel circuit-panel"><div class="panel-heading"><div><p class="eyebrow">04 / CIRCUIT TO EQUATION</p><h2>วงจรที่กำลังศึกษา</h2></div><span id="schematic-label" class="graph-tag">JFET · Self-Bias</span></div><div class="circuit-layout"><svg id="circuit" viewBox="0 0 480 420" role="img" aria-label="วงจรไบอัส N-channel FET ที่เลือก"></svg><div class="equation-box"><h3>สมการและการแทนค่า</h3><p id="equation-empty">เมื่อคำนวณแล้ว ระบบจะแสดงสมการที่ใช้จริงและแรงดัน Node จากชุด Input ปัจจุบัน</p><ol id="equations"></ol><p class="model-caveat">Cutoff ไม่ใช้สมการนำกระแสต่อไป ส่วน Warning แสดงเพียง candidate ไม่ยืนยัน Q จริงนอก Saturation และไม่แก้ Ohmic/Triode model</p></div></div></section>
+      </section>
+    </div>
+    <footer><span>LAB 06 <b>/</b> THINK · DESIGN · VERIFY</span><span>3 FET families · 9 bias cases · Python physical-branch solver</span></footer>
+  </main>
+</body>
+</html>

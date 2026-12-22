@@ -1,4 +1,28 @@
-# N-Channel JFET DC Transfer & Self-Bias Analyzer
+# FET Bias & Q-Point Analyzer — Lab 05 → Lab 06
+
+## Lab 06: ต่อจาก Repository Lab 5 เดิม
+
+เว็บหน้าแรกปัจจุบันรองรับ **JFET, d-MOSFET, e-MOSFET ครบ EE01–EE09**: Fixed, Self-Bias, Voltage Divider และ Drain Feedback ตามชนิดอุปกรณ์ ใช้ Python คำนวณจริงและมี schematic, node voltages, Transfer × Bias และ Drain Load Line พร้อม marker ที่แยก Q/candidate/cutoff
+
+```powershell
+python -m pip install -r requirements.txt
+python -m src.web
+```
+
+- เปิด **http://127.0.0.1:8000** แล้วเลือก Device/Bias หรือชุดตัวอย่าง EE01–EE09 จากนั้นกด **โหลดตัวอย่างและคำนวณ**
+- ลองเปลี่ยน RS, VG หรือ VT แล้วกดคำนวณใหม่เพื่อสังเกต Q/กราฟ; ปุ่ม VDD ต่ำแสดง Warning โดยไม่อ้าง candidate เป็น Q จริง
+- เลือก EE07 แล้วลด VG เหลือ 1 V เพื่อดู Cutoff
+- เปิด **http://127.0.0.1:8000/lab05** หากต้องการหน้าเว็บ Lab 5 เดิม; CLI/API เดิมยังใช้ได้
+- ดู [Lab 6 Design](docs/lab06/design.md), [ผลตรวจสมการ/หลักฐาน](docs/lab06/validation.md), [แนวทบทวน](docs/lab06/learning-notes.md), [raw HTTP evidence](outputs/lab06/results.json)
+- ภาพเว็บจริง: [JFET](outputs/lab06/ee02-jfet.png), [d-MOSFET](outputs/lab06/ee04-dmos.png), [e-MOSFET](outputs/lab06/ee09-emos-feedback.png), [Warning](outputs/lab06/warning-low-vdd.png)
+
+Lab 6 ใช้หน่วย V/kΩ/mA และ K เป็น mA/V² (ไม่มี 1/2); RD>0 เพื่อให้เส้นโหลดมี intercept จำกัด. Fixed/Feedback อ้าง Source ลงกราวด์จึง RS=0; RG มีไว้ตาม topology แต่ไม่มี DC drop เมื่อ IG≈0. ค่าที่อยู่นอกแบบจำลองหรือเกินความแม่นยำตัวเลขจะไม่แสดง false success
+
+งาน Lab 6 อยู่บน branch [`lab06-fet-analyzer`](https://github.com/sarun68/jfet-analyzer/tree/lab06-fet-analyzer) แยกจาก `main` เพื่อรักษางานเดิม ใช้ลิงก์ branch นี้สำหรับตรวจ Lab 6 และดู Commit SHA ด้วย `git rev-parse HEAD`. ผู้เรียนยังต้องตรวจด้วยตนเองตาม checklist ใน validation ก่อนส่งผู้สอน
+
+---
+
+## Lab 05: คู่มือและหลักฐานตั้งต้น
 
 โปรเจกต์ Lab 05: Python CLI พร้อมหน้าเว็บในเครื่อง สำหรับศึกษากราฟ Transfer และตรวจจุดทำงาน DC ของ N-channel JFET ตามแบบจำลอง Shockley ใช้หน่วย **mA, kΩ, V** ทั้งระบบ
 
@@ -10,7 +34,7 @@
 python -m src.web
 ```
 
-**เปิด [http://127.0.0.1:8000](http://127.0.0.1:8000) ในเบราว์เซอร์** และเปิด Terminal ทิ้งไว้ตลอดการใช้งาน กด Ctrl+C เมื่อต้องการปิดเซิร์ฟเวอร์ ถ้าเปิด URL ก่อนรัน Python หรือปิด Terminal ไปแล้วจะพบ `ERR_CONNECTION_REFUSED` ให้เริ่มเซิร์ฟเวอร์ใหม่แล้ว Refresh
+**เปิด [หน้า Lab 5 เดิม](http://127.0.0.1:8000/lab05) ในเบราว์เซอร์** และเปิด Terminal ทิ้งไว้ตลอดการใช้งาน กด Ctrl+C เมื่อต้องการปิดเซิร์ฟเวอร์ ถ้าเปิด URL ก่อนรัน Python หรือปิด Terminal ไปแล้วจะพบ `ERR_CONNECTION_REFUSED` ให้เริ่มเซิร์ฟเวอร์ใหม่แล้ว Refresh
 
 - กรอก IDSS, VP, VGS, VDD, RD, RS แล้วกด **คำนวณวงจร**
 - ปุ่ม **15 V · ปกติ** ได้ IDQ=2 mA, VGS=-2 V, VDS=9 V
