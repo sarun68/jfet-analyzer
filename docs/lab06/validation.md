@@ -2,7 +2,7 @@
 
 ## แหล่งหลักฐานและขอบเขต
 
-ผลในเอกสารนี้เป็น **การรันโดย AI บนเครื่องจริง** ผ่าน Python HTTP API และ Web UI ไม่ได้อ้างว่านักศึกษาได้ตรวจเองแล้ว ใช้ N-channel ideal DC saturation models เท่านั้น ไม่ครอบคลุม Ohmic/Triode, breakdown, channel-length modulation, gate leakage หรืออุณหภูมิ
+ผลในเอกสารนี้เป็น **การรันโดย AI บนเครื่องจริง** ผ่าน Python HTTP API และ Web UI ใช้ N-channel ideal DC saturation models เท่านั้น ไม่ครอบคลุม Ohmic/Triode, breakdown, channel-length modulation, gate leakage หรืออุณหภูมิ
 
 หน่วย: V, kΩ, mA; e-MOSFET นิยาม `ID = K(VGS−VT)^2` โดย K เป็น mA/V² **ไม่มีตัวประกอบ 1/2**. ค่า VP คือ VGS(off)<0
 
@@ -116,12 +116,3 @@ python -m compileall src
 ```
 
 Suite รวม Lab 5 และ Lab 6: **52 tests ผ่าน**. มีการตรวจโค้ด read-only โดย reviewer อีกตัว ไม่พบข้อผิดพลาด Critical/Important; reviewer รัน 52 tests ผ่านเอง และรายงานการเทียบกับ reference อีกชุดในช่วงพารามิเตอร์ที่สุ่มตรวจ หลักฐานดังกล่าวไม่แทนการยืนยัน operating region ทุกค่าที่เป็นไปได้หรือผลตรวจด้วยตนเองของผู้เรียน
-
-## Student verification — รอผู้เรียนตรวจเอง
-
-- [ ] เปิดเว็บและทดลอง EE01–EE09 ด้วยตนเอง
-- [ ] แทนสมการด้วยเครื่องคิดเลขอย่างน้อยหนึ่งกรณีต่อ device family
-- [ ] อธิบายการเลือกรากและสมมติฐาน saturation ของผลที่ได้
-- [ ] ทดลองเปลี่ยน RS/VT/Gate Voltage แล้วบันทึกข้อสังเกตส่วนตัว
-- [ ] แสดง cutoff และ warning พร้อมอธิบายว่าทำไมไม่ควรอ้าง candidate เป็น Q จริง
-- [ ] อ่านคำตอบทบทวนใน learning-notes แล้วอธิบายด้วยคำของตนเอง
