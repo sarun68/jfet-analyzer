@@ -19,7 +19,8 @@ python -m src.web
 Lab 6 ใช้หน่วย V/kΩ/mA และ K เป็น mA/V² (ไม่มี 1/2); RD>0 เพื่อให้เส้นโหลดมี intercept จำกัด. Fixed/Feedback อ้าง Source ลงกราวด์จึง RS=0; RG มีไว้ตาม topology แต่ไม่มี DC drop เมื่อ IG≈0. ค่าที่อยู่นอกแบบจำลองหรือเกินความแม่นยำตัวเลขจะไม่แสดง false success
 
 งาน Lab 6 อยู่บน branch [`lab06-fet-analyzer`](https://github.com/sarun68/jfet-analyzer/tree/lab06-fet-analyzer) แยกจาก `main` เพื่อรักษางานเดิม ใช้ลิงก์ branch นี้สำหรับตรวจ Lab 6 และดู Commit SHA ด้วย `git rev-parse HEAD`. ผู้เรียนยังต้องตรวจด้วยตนเองตาม checklist ใน validation ก่อนส่งผู้สอน
-คำถามสรุปการเรียนรู้
+
+## คำถามสรุปการเรียนรู้
 1.จุดตัด Transfer Characteristic กับ Bias Line ให้ผลทางวิศวกรรมอะไร?
 -จุดตัดนี้ให้ค่า จุดทำงาน DC (Q-point) ในส่วนของ $(V_{GSQ}, I_{DQ})$ ซึ่งเป็นจุดที่สอดคล้องกับเงื่อนไขของทั้ง ตัวอุปกรณ์เอง (Transfer Curve เช่น สมการ Shockley หรือ Square-law) และ วงจรไบอัสภายนอก (Bias Line) ไปพร้อมๆ กัน เมื่อได้ค่า $I_{DQ}$ จากจุดตัดนี้แล้ว จึงจะนำไปคำนวณหา $V_{DSQ}$ และแรงดันที่โหนดต่างๆ บนเส้น DC Drain Load Line ต่อไปได้
 2.เหตุใด e-MOSFET ต้องพิจารณา VT และวงจร Gate Bias ต่างจาก JFET?
